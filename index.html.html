@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --sky:#e8f4fd;--sky-mid:#4a9fd4;--sky-deep:#1a6fa8;
+  --leaf:#e8f5e9;--leaf-deep:#1b6b3a;
+  --gov:#f3e8fd;--gov-mid:#7c3aed;--gov-deep:#5b21b6;
+  --sand:#fdf8f2;--warm:#fff8ee;
+  --text:#1a1a2e;--text-2:#4a4a6a;--text-3:#8888aa;
+  --border:rgba(26,26,46,.10);--border-2:rgba(26,26,46,.18);
+  --radius:13px;--rsm:8px;
+  --sh:0 2px 10px rgba(26,26,46,.07);--shh:0 5px 18px rgba(26,26,46,.12);
+}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--sand);color:var(--text);min-height:100vh;}
+header{background:linear-gradient(135deg,#1a6fa8,#1b6b3a);padding:2rem 1.4rem 1.6rem;text-align:center;position:relative;overflow:hidden;}
+header::before{content:'';position:absolute;inset:0;opacity:.05;background-image:radial-gradient(circle,#fff 1px,transparent 1px);background-size:22px 22px;}
+header h1{font-size:1.85rem;font-weight:700;color:#fff;position:relative;}
+header p{color:rgba(255,255,255,.75);font-size:.83rem;margin-top:.3rem;position:relative;}
+.hpills{display:flex;gap:6px;justify-content:center;margin-top:.85rem;flex-wrap:wrap;position:relative;}
+.hpill{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.27);color:#fff;border-radius:99px;padding:3px 10px;font-size:.68rem;}
+.main{max-width:860px;margin:0 auto;padding:1.5rem 1.1rem 3.5rem;}
+
+/* Filters */
+.filters{background:#fff;border-radius:var(--radius);border:1px solid var(--border);padding:1.1rem 1.3rem;box-shadow:var(--sh);margin-bottom:1.3rem;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px;}
+.flabel{display:block;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--text-3);margin-bottom:5px;}
+select{width:100%;padding:7px 10px;border:1px solid var(--border-2);border-radius:var(--rsm);font-family:inherit;font-size:.86rem;color:var(--text);background:var(--sand);}
+select:focus{outline:none;border-color:var(--sky-mid);}
+.fpills{display:flex;flex-wrap:wrap;gap:5px;}
+.fp{padding:4px 11px;border-radius:99px;border:1px solid var(--border-2);font-size:.74rem;background:var(--sand);cursor:pointer;transition:all .15s;color:var(--text-2);user-select:none;}
+.fp.on{background:var(--sky-deep);color:#fff;border-color:var(--sky-deep);}
+.fp.s-wcdp.on{background:#1a56c0;border-color:#1a56c0;}
+.fp.s-fb.on{background:#1877f2;border-color:#1877f2;}
+.fp.s-comm.on{background:#16a34a;border-color:#16a34a;}
+.fp.s-gov.on{background:var(--gov-deep);border-color:var(--gov-deep);}
+.updated{font-size:.71rem;color:var(--text-3);margin-top:.75rem;text-align:right;}
+.updated a{color:var(--sky-deep);text-decoration:none;}
+.updated a:hover{text-decoration:underline;}
+
+/* Category tabs */
+.cattabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.1rem;}
+.cattab{padding:5px 13px;border-radius:99px;border:1px solid var(--border-2);font-size:.75rem;font-weight:600;cursor:pointer;background:#fff;color:var(--text-2);transition:all .15s;user-select:none;}
+.cattab.on{background:var(--text);color:#fff;border-color:var(--text);}
+.cattab.gov.on{background:var(--gov-deep);border-color:var(--gov-deep);}
+.cattab.comm.on{background:var(--sky-deep);border-color:var(--sky-deep);}
+.cattab.wcdp.on{background:#1a56c0;border-color:#1a56c0;}
+
+/* Results header */
+.rhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem;}
+.rhead h2{font-size:1.15rem;font-weight:700;}
+.rcount{font-size:.73rem;color:var(--text-3);background:var(--warm);padding:3px 10px;border-radius:99px;}
+
+/* Section dividers */
+.section-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:4px 10px;border-radius:99px;margin:1.1rem 0 .6rem;display:inline-block;}
+.sl-gov{background:var(--gov);color:var(--gov-deep);}
+.sl-comm{background:var(--sky);color:var(--sky-deep);}
+.sl-wcdp{background:#e8f0fe;color:#1a56c0;}
+
+/* Cards */
+.ecard{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:.95rem 1.1rem;margin-bottom:.75rem;box-shadow:var(--sh);transition:box-shadow .2s,transform .15s;}
+.ecard:hover{box-shadow:var(--shh);transform:translateY(-1px);}
+.ecard.is-gov{border-left:3px solid var(--gov-mid);}
+.ecard.is-wcdp{border-left:3px solid var(--sky-deep);}
+.ecard.is-comm{border-left:3px solid var(--leaf-deep);}
+.etop{display:flex;align-items:flex-start;gap:11px;}
+.dblock{flex-shrink:0;width:50px;text-align:center;border-radius:9px;padding:6px 3px 5px;border:1px solid rgba(74,159,212,.2);}
+.dblock.gov-d{background:var(--gov);border-color:rgba(124,58,237,.2);}
+.dblock.gov-d .mo,.dblock.gov-d .dy,.dblock.gov-d .dw{color:var(--gov-deep);}
+.dblock.comm-d{background:var(--sky);}
+.dblock.comm-d .mo,.dblock.comm-d .dy,.dblock.comm-d .dw{color:var(--sky-deep);}
+.dblock.wcdp-d{background:#e8f0fe;border-color:rgba(26,86,192,.2);}
+.dblock.wcdp-d .mo,.dblock.wcdp-d .dy,.dblock.wcdp-d .dw{color:#1a56c0;}
+.mo{font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+.dy{font-size:1.25rem;font-weight:700;line-height:1.1;}
+.dw{font-size:.55rem;font-weight:600;text-transform:uppercase;}
+.eb{flex:1;min-width:0;}
+.etitle{font-size:.94rem;font-weight:700;color:var(--text);margin-bottom:3px;line-height:1.3;}
+.emeta{font-size:.73rem;color:var(--text-3);display:flex;flex-wrap:wrap;gap:7px;margin-bottom:4px;}
+.edesc{font-size:.81rem;color:var(--text-2);line-height:1.5;margin-top:4px;}
+.efoot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;flex-wrap:wrap;gap:5px;}
+.tags{display:flex;gap:4px;flex-wrap:wrap;}
+.tag{padding:2px 7px;border-radius:99px;font-size:.64rem;font-weight:600;}
+.civic{background:#e3f2fd;color:#0d47a1;}
+.community{background:#e8f5e9;color:#1b5e20;}
+.family{background:#e8f4fd;color:#0d47a1;}
+.outdoor{background:#fffde7;color:#e65100;}
+.free{background:#f1f8e9;color:#33691e;}
+.arts{background:#fce4ec;color:#880e4f;}
+.music{background:#ede7f6;color:#4527a0;}
+.food{background:#fff3e0;color:#bf360c;}
+.volunteer{background:#e0f2f1;color:#004d40;}
+.public{background:var(--gov);color:var(--gov-deep);}
+.zoning{background:#fef9ee;color:#92600a;}
+.recurring-b{background:#fff8e1;color:#f57f17;}
+.esrc{font-size:.63rem;font-weight:700;padding:2px 7px;border-radius:99px;}
+.src-wcdp{background:#e8f0fe;color:#1a56c0;}
+.src-facebook{background:#e7f3ff;color:#1877f2;}
+.src-community{background:#e6f4ea;color:#137333;}
+.src-government{background:var(--gov);color:var(--gov-deep);}
+.elink{font-size:.73rem;color:var(--sky-deep);text-decoration:none;font-weight:600;}
+.elink:hover{text-decoration:underline;}
+.recbadge{font-size:.62rem;background:#fff8e1;color:#b45309;border:1px solid #fde68a;border-radius:4px;padding:1px 6px;margin-left:4px;}
+.uvbadge{font-size:.62rem;background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:4px;padding:1px 6px;margin-left:4px;}
+
+/* Tip box */
+.tipbox{background:var(--gov);border:1px solid rgba(124,58,237,.2);border-radius:var(--rsm);padding:.7rem 1rem;font-size:.77rem;color:var(--gov-deep);margin-bottom:1rem;line-height:1.5;}
+
+.none{text-align:center;padding:2rem 1rem;color:var(--text-3);font-size:.9rem;}
+
+/* Source links */
+.srcpanel{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.2rem;margin-top:1.3rem;box-shadow:var(--sh);}
+.srcpanel h3{font-size:.86rem;font-weight:700;color:var(--text);margin-bottom:.75rem;}
+.srcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:7px;}
+.srclink{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--border-2);border-radius:var(--rsm);text-decoration:none;color:var(--text-2);font-size:.75rem;transition:all .15s;background:var(--sand);}
+.srclink:hover{background:var(--sky);border-color:rgba(74,159,212,.4);color:var(--sky-deep);}
+.srclink strong{display:block;color:var(--text);font-size:.77rem;font-weight:700;}
+.srclink.gov-src:hover{background:var(--gov);border-color:rgba(124,58,237,.3);color:var(--gov-deep);}
+
+@media(max-width:520px){.frow{grid-template-columns:1fr;}header h1{font-size:1.5rem;}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Williamson County Events</h1>
+  <p>Franklin · Nolensville · Spring Hill · College Grove · Fairview</p>
+  <div class="hpills">
+    <span class="hpill">Family Friendly</span>
+    <span class="hpill">Community Events</span>
+    <span class="hpill">Government Meetings</span>
+    <span class="hpill">Verified Sources</span>
+  </div>
+</header>
+
+<div class="main">
+  <div class="filters">
+    <div class="frow">
+      <div>
+        <label class="flabel">Date Range</label>
+        <select id="dateRange" onchange="render()">
+          <option value="14">Next 1–2 weeks</option>
+          <option value="30" selected>Next month</option>
+          <option value="90">Next 90 days</option>
+        </select>
+      </div>
+      <div>
+        <label class="flabel">Areas</label>
+        <div class="fpills" id="areaPills">
+          <div class="fp on" data-area="all">All Areas</div>
+          <div class="fp" data-area="Franklin">Franklin</div>
+          <div class="fp" data-area="Nolensville">Nolensville</div>
+          <div class="fp" data-area="Spring Hill">Spring Hill</div>
+          <div class="fp" data-area="County">County-wide</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <label class="flabel">Categories</label>
+      <div class="fpills">
+        <div class="fp s-gov on" data-src="Government">🏛 Gov Meetings</div>
+        <div class="fp s-wcdp on" data-src="WCDP">📋 WCDP</div>
+        <div class="fp s-fb on" data-src="Facebook">📘 Facebook / Community</div>
+        <div class="fp s-comm on" data-src="Community">🌿 City / Venues</div>
+      </div>
+    </div>
+    <div class="updated">Updated Apr 24, 2026 · <a href="https://www.williamsoncounty-tn.gov/AgendaCenter" target="_blank">Official agendas →</a></div>
+  </div>
+
+  <div id="govTip" class="tipbox" style="display:none;">🏛 <strong>Government meetings are public</strong> — all citizens can attend and most include a public comment period. Showing up matters, especially for zoning, school board, and budget decisions.</div>
+
+  <div id="rhead" class="rhead" style="display:none;">
+    <h2>Upcoming Events</h2>
+    <span class="rcount" id="rcount"></span>
+  </div>
+  <div id="results"></div>
+
+  <div class="srcpanel">
+    <h3>🔗 Official Calendars & Live Agendas</h3>
+    <div class="srcgrid">
+      <a href="https://www.wcs.edu/about-us/meetings" target="_blank" class="srclink gov-src">🏫 <div><strong>WCS School Board</strong>Meetings, agendas, livestreams</div></a>
+      <a href="https://www.williamsoncounty-tn.gov/28/County-Commission" target="_blank" class="srclink gov-src">🏛 <div><strong>County Commission</strong>williamsoncounty-tn.gov</div></a>
+      <a href="https://www.williamsoncounty-tn.gov/181/Planning-Commission" target="_blank" class="srclink gov-src">🗺 <div><strong>County Planning / Zoning</strong>Planning Commission</div></a>
+      <a href="https://www.williamsoncounty-tn.gov/AgendaCenter" target="_blank" class="srclink gov-src">📄 <div><strong>All County Agendas</strong>Agendas & minutes center</div></a>
+      <a href="https://www.franklintn.gov/government/board-of-mayor-aldermen" target="_blank" class="srclink gov-src">🏙 <div><strong>Franklin BOMA</strong>Board of Mayor & Aldermen</div></a>
+      <a href="https://franklintn.portal.civicclerk.com/" target="_blank" class="srclink gov-src">📋 <div><strong>Franklin Agendas</strong>CivicClerk portal</div></a>
+      <a href="https://www.springhilltn.org/122/Board-of-Mayor-Aldermen" target="_blank" class="srclink gov-src">🏙 <div><strong>Spring Hill BOMA</strong>1st & 3rd Mondays</div></a>
+      <a href="https://www.nolensvilletn.gov/" target="_blank" class="srclink gov-src">🏙 <div><strong>Nolensville Town Commission</strong>nolensvilletn.gov</div></a>
+      <a href="https://www.wcdptn.org/wcdp_calendar" target="_blank" class="srclink">📋 <div><strong>WCDP Calendar</strong>wcdptn.org</div></a>
+      <a href="https://www.tndp.org/events/" target="_blank" class="srclink">🗳 <div><strong>TN Dems Events</strong>tndp.org</div></a>
+      <a href="https://franklinis.com/events/" target="_blank" class="srclink">📍 <div><strong>FranklinIs Events</strong>Community events guide</div></a>
+      <a href="https://visitfranklin.com/events/" target="_blank" class="srclink">🗓 <div><strong>Visit Franklin</strong>Official events calendar</div></a>
+    </div>
+  </div>
+</div>
+
+<script>
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+// ─── GOVERNMENT MEETINGS ─────────────────────────────────────────────────────
+// WCS School Board: 3rd Monday monthly @ 6:30pm, 1320 W Main St Franklin
+// WCS Work Session: Thursday before board meeting @ 6:00pm, 1761 W Main St
+// WCS Policy Committee: 1st Monday monthly @ 6:00pm
+// County Commission: 2nd Monday of Jan,Feb,Mar,May,Jun,Sep,Oct,Nov @ 6:00pm
+// County Planning/Zoning: 2nd Thursday monthly @ 5:30pm
+// Franklin BOMA: Twice monthly (specific Tuesdays) @ 7:00pm
+// Franklin FMPC: 4th Thursday monthly @ 7:00pm
+// Spring Hill BOMA: 1st & 3rd Monday monthly @ 6:00pm
+// Nolensville Town Commission: 1st Thursday monthly @ 6:30pm
+
+const ALL_EVENTS = [
+
+  // ── WCS SCHOOL BOARD ──
+  {title:"WCS School Board Meeting",
+   date:"2026-04-21",recurring:"3rd Monday monthly",
+   time:"6:30 PM",location:"WCS Admin Building Auditorium, 1320 W Main St, Franklin",
+   area:"Franklin",cat:"Government",
+   desc:"Monthly public meeting of the Williamson County Board of Education. Includes public comment (30 min) — sign up in advance by emailing publiccomment@wcs.edu. Topics include curriculum, budget, and school policy.",
+   tags:["Civic","Public","Free"],url:"https://www.wcs.edu/about-us/meetings",verified:true},
+
+  {title:"WCS School Board Work Session",
+   date:"2026-04-16",recurring:"Thursday before board meeting",
+   time:"6:00 PM",location:"WCS Professional Dev Center, 1761 W Main St, Franklin",
+   area:"Franklin",cat:"Government",
+   desc:"Pre-meeting work session where board members review upcoming agenda items. Open to the public to observe — great way to preview what the board will vote on.",
+   tags:["Civic","Public","Free"],url:"https://www.wcs.edu/about-us/meetings",verified:true},
+
+  {title:"WCS School Board Policy Committee",
+   date:"2026-05-04",recurring:"1st Monday monthly",
+   time:"6:00 PM",location:"WCS Admin Building Training Center, 1320 W Main St, Franklin",
+   area:"Franklin",cat:"Government",
+   desc:"The Policy Committee reviews and recommends changes to school board policies before they go to the full board. Open to the public.",
+   tags:["Civic","Public","Free"],url:"https://www.wcs.edu/about-us/meetings",verified:true},
+
+  // ── COUNTY COMMISSION ──
+  {title:"Williamson County Commission Meeting",
+   date:"2026-05-11",recurring:"2nd Monday monthly (most months)",
+   time:"6:00 PM",location:"Admin Complex Main Auditorium, 1320 W Main St, Franklin",
+   area:"County",cat:"Government",
+   desc:"The 24-member County Commission is the primary legislative body for Williamson County. Sets the budget, approves contracts, oversees county departments. Open to the public with citizen comment.",
+   tags:["Civic","Public","Free"],url:"https://www.williamsoncounty-tn.gov/28/County-Commission",verified:true},
+
+  // ── COUNTY PLANNING / ZONING ──
+  {title:"Williamson County Planning Commission",
+   date:"2026-05-14",recurring:"2nd Thursday monthly",
+   time:"5:30 PM",location:"Admin Complex Main Auditorium, 1320 W Main St, Franklin",
+   area:"County",cat:"Government",
+   desc:"Reviews rezoning requests, amendments to the Zoning Ordinance and Subdivision Regulations, Special Use Permits, and site plan approvals for unincorporated Williamson County. Major decisions about county growth and development.",
+   tags:["Civic","Public","Zoning","Free"],url:"https://www.williamsoncounty-tn.gov/181/Planning-Commission",verified:true},
+
+  // ── FRANKLIN BOMA ──
+  {title:"Franklin Board of Mayor & Aldermen (BOMA)",
+   date:"2026-04-22",recurring:"Twice monthly — check franklintn.gov",
+   time:"7:00 PM",location:"City Hall, 109 3rd Ave S, Franklin",
+   area:"Franklin",cat:"Government",
+   desc:"Franklin's nine-member elected board makes policy decisions for city government. Covers ordinances, zoning, budget, and development. Open to the public — citizens may address the board during the grievances/comment period.",
+   tags:["Civic","Public","Zoning","Free"],url:"https://franklintn.portal.civicclerk.com/",verified:true},
+
+  // ── FRANKLIN MUNICIPAL PLANNING COMMISSION ──
+  {title:"Franklin Municipal Planning Commission (FMPC)",
+   date:"2026-04-23",recurring:"4th Thursday monthly",
+   time:"7:00 PM",location:"City Hall Boardroom, Franklin",
+   area:"Franklin",cat:"Government",
+   desc:"Reviews development plans, rezoning requests, and planning issues for the City of Franklin. Decisions directly affect Franklin's growth, neighborhoods, and infrastructure.",
+   tags:["Civic","Public","Zoning","Free"],url:"https://www.franklintn.gov/government/board-of-mayor-aldermen",verified:true},
+
+  // ── SPRING HILL BOMA ──
+  {title:"Spring Hill BOMA — Voting Meeting",
+   date:"2026-04-21",recurring:"1st & 3rd Monday monthly",
+   time:"6:00 PM",location:"City Hall, 199 Town Center Pkwy, Spring Hill",
+   area:"Spring Hill",cat:"Government",
+   desc:"The Spring Hill Board of Mayor and Aldermen meets twice monthly. Voting meetings include public hearings where citizens can comment on zoning, development, and city policy. All meetings are livestreamed.",
+   tags:["Civic","Public","Free"],url:"https://www.springhilltn.org/122/Board-of-Mayor-Aldermen",verified:true},
+
+  // ── NOLENSVILLE TOWN COMMISSION ──
+  {title:"Nolensville Town Commission Meeting",
+   date:"2026-05-07",recurring:"1st Thursday monthly",
+   time:"6:30 PM",location:"Nolensville Town Hall",
+   area:"Nolensville",cat:"Government",
+   desc:"Regular meeting of the Nolensville Town Commission covering town business including zoning, annexation, and local ordinances. Citizens may sign up to speak during public comment (3 min per person).",
+   tags:["Civic","Public","Free"],url:"https://www.nolensvilletn.gov/",verified:true},
+
+  {title:"Nolensville Town Commission Work Session",
+   date:"2026-04-27",recurring:"Last Monday before regular meeting",
+   time:"5:00 PM",location:"Nolensville Town Hall",
+   area:"Nolensville",cat:"Government",
+   desc:"Work session where the Nolensville commission previews upcoming agenda items. Public is welcome to attend and observe.",
+   tags:["Civic","Public","Free"],url:"https://www.nolensvilletn.gov/",verified:true},
+
+  // ── COUNTY BUDGET (JUNE SPECIAL) ──
+  {title:"Williamson County Budget Adoption Meeting",
+   date:"2026-06-18",
+   time:"6:00 PM",location:"Admin Complex Main Auditorium, 1320 W Main St, Franklin",
+   area:"County",cat:"Government",
+   desc:"The County Commission's annual budget vote — held the 3rd Thursday of June. This is when the county sets spending for all departments including schools. The school board's proposed $571M budget goes to the Commission for final approval.",
+   tags:["Civic","Public","Free"],url:"https://www.williamsoncounty-tn.gov/28/County-Commission",verified:true},
+
+  // ─── WCDP / PROGRESSIVE EVENTS ──────────────────────────────────────────
+  {title:"WCDP Executive Committee Meeting",
+   date:"2026-04-23",recurring:"Monthly",
+   time:"5:30 PM",location:"WCDP HQ, Downtown Franklin",
+   area:"Franklin",cat:"WCDP",
+   desc:"Monthly public meeting of the Williamson County Democratic Party. Open to all — hear from local officials, candidates, and organizers. RSVP required; check wcdptn.org.",
+   tags:["Civic","Community","Free"],url:"https://www.wcdptn.org/wcdp_calendar",verified:true},
+
+  {title:"WCDP New Member Orientation",
+   date:"2026-05-13",
+   time:"5:30 PM",location:"WCDP HQ, Downtown Franklin",
+   area:"Franklin",cat:"WCDP",
+   desc:"One-hour orientation explaining WCDP's structure and how you can get involved. Great entry point for new or prospective members.",
+   tags:["Civic","Community","Free"],url:"https://www.wcdptn.org/wcdp_calendar",verified:true},
+
+  {title:"WCDP Phone Bank",
+   date:"2026-05-05",recurring:"Regular",
+   time:"6:00 PM",location:"WCDP HQ, Downtown Franklin",
+   area:"Franklin",cat:"WCDP",
+   desc:"Phone banking for local candidates and voter outreach. Training provided — first-timers welcome.",
+   tags:["Volunteer","Civic","Community"],url:"https://www.wcdptn.org/wcdp_calendar",verified:true},
+
+  {title:"WCDP Block Walk / Canvass",
+   date:"2026-05-09",recurring:"Regular",
+   time:"10:00 AM",location:"WCDP HQ, Downtown Franklin",
+   area:"Franklin",cat:"WCDP",
+   desc:"Community canvassing across Williamson County. Meet neighbors, talk local issues, build community connections. All are welcome.",
+   tags:["Volunteer","Outdoor","Community"],url:"https://www.wcdptn.org/wcdp_calendar",verified:true},
+
+  {title:"Indivisible TN-7 Monthly Meeting",
+   date:"2026-05-07",recurring:"Monthly",
+   time:"6:30 PM",location:"Franklin area (check group)",
+   area:"Franklin",cat:"WCDP",
+   desc:"Monthly meeting of Indivisible Tennessee District 7, working alongside WCDP on progressive community organizing, voter outreach, and local advocacy.",
+   tags:["Civic","Community","Volunteer"],url:"https://www.wcdptn.org/wcdp_calendar",verified:true},
+
+  // ─── COMMUNITY / FESTIVALS ───────────────────────────────────────────────
+  {title:"Franklin Farmers Market",
+   date:"2026-04-25",recurring:"Every Saturday",
+   time:"8:00 AM – 1:00 PM",
+   location:"The Factory at Franklin, 230 Franklin Rd",
+   area:"Franklin",cat:"Community",
+   desc:"Year-round Saturday market with local farmers, artisan food producers, baked goods, and crafts. Free to attend, family-friendly, rain or shine.",
+   tags:["Free","Family","Food","Outdoor","Community"],
+   url:"https://franklinis.com/event/factory-farmers-market-at-the-factory-at-franklin/",verified:true},
+
+  {title:"Factory Farmers Market (Wednesday)",
+   date:"2026-04-29",recurring:"Wednesdays Apr 30 – Oct 29",
+   time:"4:00 PM – 7:00 PM",
+   location:"The Factory at Franklin, 230 Franklin Rd",
+   area:"Franklin",cat:"Community",
+   desc:"Midweek market with local produce, food vendors, and artisans. Great after-work community gathering.",
+   tags:["Free","Family","Food","Outdoor","Community"],
+   url:"https://factoryatfranklin.com/events/",verified:true},
+
+  {title:"Downtown Franklin Art Crawl",
+   date:"2026-05-01",recurring:"First Friday monthly",
+   time:"6:00 PM – 9:00 PM",
+   location:"Downtown Franklin & The Factory",
+   area:"Franklin",cat:"Community",
+   desc:"Local art showcased across downtown Franklin with complimentary refreshments, live music, trolley, and art for purchase.",
+   tags:["Free","Family","Arts","Community"],
+   url:"https://factoryatfranklin.com/events/",verified:true},
+
+  {title:"Tennessee Renaissance Festival",
+   date:"2026-05-02",recurring:"Saturdays & Sundays in May",
+   time:"10:00 AM – 6:00 PM",
+   location:"Covington Glen at Castle Gwynn, Arrington, TN",
+   area:"County",cat:"Community",
+   desc:"Artisans, jousting, jesters, live music, food vendors, and family-friendly activities in an outdoor Renaissance village. Every weekend in May.",
+   tags:["Family","Outdoor","Arts","Food"],
+   url:"https://www.tnrenfest.com/",verified:true},
+
+  {title:"Spring Garden Festival & Plant Sale",
+   date:"2026-05-02",
+   time:"All day",location:"Downtown Franklin",
+   area:"Franklin",cat:"Community",
+   desc:"Annual spring garden festival with plant sales and garden vendors in downtown Franklin.",
+   tags:["Free","Outdoor","Community","Family"],
+   url:"https://historicfranklin.com/events/",verified:true},
+
+  {title:"Kids Arts Festival of Tennessee",
+   date:"2026-05-16",
+   time:"TBA",location:"Bicentennial Park, Franklin",
+   area:"Franklin",cat:"Community",
+   desc:"City of Franklin Parks Dept event celebrating youth creativity — stage performances by young dancers, singers, actors, musicians, and spoken-word artists from across the state.",
+   tags:["Free","Family","Arts","Community"],
+   url:"https://www.franklintn.gov/our-city/annual-events-festivals",verified:true},
+
+  {title:"Movies in the Park",
+   date:"2026-06-12",recurring:"Summer series",
+   time:"Dusk",location:"Franklin parks (location varies)",
+   area:"Franklin",cat:"Community",
+   desc:"Free outdoor movie series by City of Franklin Parks & Recreation throughout summer. Bring blankets and lawn chairs.",
+   tags:["Free","Family","Outdoor","Community"],
+   url:"https://www.franklintn.gov/government/departments/parks-recreation",verified:true},
+
+  {title:"Bluegrass Along the Harpeth",
+   date:"2026-07-24",
+   time:"TBA",location:"Franklin, TN",
+   area:"Franklin",cat:"Community",
+   desc:"Annual outdoor bluegrass festival along the Harpeth River — a community celebration of traditional Tennessee music, artisans, and culture. Family-friendly.",
+   tags:["Music","Outdoor","Family","Community"],
+   url:"https://visitfranklin.com/events/",verified:true},
+
+  {title:"Williamson County Fair",
+   date:"2026-08-07",recurring:"Annual — 9 days",
+   time:"Various",location:"WC Ag Expo Park, Franklin",
+   area:"County",cat:"Community",
+   desc:"22nd year — nine days of livestock shows, exhibits, rides, food, live entertainment, and educational programming. One of the county's largest annual events.",
+   tags:["Family","Outdoor","Food","Community"],
+   url:"https://visitfranklin.com/events/",verified:true},
+];
+
+const state={areas:new Set(['all']),sources:new Set(['Government','WCDP','Facebook','Community']),days:30};
+
+document.getElementById('areaPills').addEventListener('click',e=>{
+  const p=e.target.closest('[data-area]');if(!p)return;
+  const a=p.dataset.area;
+  if(a==='all'){state.areas.clear();state.areas.add('all');document.querySelectorAll('[data-area]').forEach(x=>x.classList.toggle('on',x.dataset.area==='all'));}
+  else{
+    state.areas.delete('all');document.querySelector('[data-area=all]').classList.remove('on');
+    state.areas.has(a)?(state.areas.delete(a),p.classList.remove('on')):(state.areas.add(a),p.classList.add('on'));
+    if(!state.areas.size){state.areas.add('all');document.querySelector('[data-area=all]').classList.add('on');}
+  }
+  render();
+});
+
+document.querySelectorAll('[data-src]').forEach(b=>b.addEventListener('click',()=>{
+  const s=b.dataset.src;
+  state.sources.has(s)?(state.sources.delete(s),b.classList.remove('on')):(state.sources.add(s),b.classList.add('on'));
+  document.getElementById('govTip').style.display=state.sources.has('Government')?'block':'none';
+  render();
+}));
+
+document.getElementById('dateRange').addEventListener('change',e=>{state.days=+e.target.value;render();});
+
+// nth weekday calculator
+function nthWeekday(year,month,n,dow){
+  // n=1 means first, n=2 second, etc. dow=0=Sun
+  const d=new Date(year,month,1);
+  let count=0;
+  while(d.getMonth()===month){
+    if(d.getDay()===dow){count++;if(count===n)return new Date(d);}
+    d.setDate(d.getDate()+1);
+  }
+  return null;
+}
+function lastWeekday(year,month,dow){
+  const d=new Date(year,month+1,0);
+  while(d.getDay()!==dow)d.setDate(d.getDate()-1);
+  return new Date(d);
+}
+
+function getOccurrences(ev, today, cutoff){
+  const base=new Date(ev.date+'T12:00:00');
+  if(!ev.recurring){
+    return (base>=today&&base<=cutoff)?[base]:[];
+  }
+  const results=[];
+  // Generate months to check
+  const startM=new Date(today.getFullYear(),today.getMonth(),1);
+  const endM=new Date(cutoff.getFullYear(),cutoff.getMonth()+1,1);
+  for(let m=new Date(startM);m<endM;m.setMonth(m.getMonth()+1)){
+    const yr=m.getFullYear(),mo=m.getMonth();
+    let candidates=[];
+    const r=ev.recurring;
+    if(r==='3rd Monday monthly'){
+      const d=nthWeekday(yr,mo,3,1);if(d)candidates.push(d);
+    } else if(r==='Thursday before board meeting'){
+      const bd=nthWeekday(yr,mo,3,1);
+      if(bd){const ws=new Date(bd);ws.setDate(ws.getDate()-3);candidates.push(ws);}
+    } else if(r==='1st Monday monthly'){
+      const d=nthWeekday(yr,mo,1,1);if(d)candidates.push(d);
+    } else if(r==='2nd Monday monthly (most months)'){
+      const skipMonths=[3,6,7,11]; // Apr=3,Jul=6,Aug=7,Dec=11 — no meeting
+      if(!skipMonths.includes(mo)){const d=nthWeekday(yr,mo,2,1);if(d)candidates.push(d);}
+    } else if(r==='2nd Thursday monthly'){
+      const d=nthWeekday(yr,mo,2,4);if(d)candidates.push(d);
+    } else if(r==='Twice monthly — check franklintn.gov'){
+      const d1=nthWeekday(yr,mo,2,2);const d2=nthWeekday(yr,mo,4,2);
+      if(d1)candidates.push(d1);if(d2)candidates.push(d2);
+    } else if(r==='4th Thursday monthly'){
+      const d=nthWeekday(yr,mo,4,4);if(d)candidates.push(d);
+    } else if(r==='1st & 3rd Monday monthly'){
+      const d1=nthWeekday(yr,mo,1,1);const d2=nthWeekday(yr,mo,3,1);
+      if(d1)candidates.push(d1);if(d2)candidates.push(d2);
+    } else if(r==='1st Thursday monthly'){
+      const d=nthWeekday(yr,mo,1,4);if(d)candidates.push(d);
+    } else if(r==='Last Monday before regular meeting'){
+      // Work session Mon before 1st Thu
+      const rMeet=nthWeekday(yr,mo,1,4);
+      if(rMeet){const ws=new Date(rMeet);ws.setDate(ws.getDate()-3);candidates.push(ws);}
+    } else if(r==='Monthly'){
+      // Use same day-of-week and week as base
+      const bd=new Date(base);
+      const targetDow=bd.getDay();
+      // find which nth it is
+      let nth=0;const tmp=new Date(bd.getFullYear(),bd.getMonth(),1);
+      while(tmp<=bd){if(tmp.getDay()===targetDow)nth++;tmp.setDate(tmp.getDate()+1);}
+      const d=nthWeekday(yr,mo,nth,targetDow);if(d)candidates.push(d);
+    } else if(r==='Every Saturday'){
+      // All Saturdays in month
+      const d=new Date(yr,mo,1);
+      while(d.getMonth()===mo){if(d.getDay()===6)candidates.push(new Date(d));d.setDate(d.getDate()+1);}
+    } else if(r==='Wednesdays Apr 30 – Oct 29'){
+      if(mo>=3&&mo<=9){
+        const d=new Date(yr,mo,1);
+        while(d.getMonth()===mo){
+          if(d.getDay()===3){const dd=new Date(d);if(dd>=new Date(2026,3,30)&&dd<=new Date(2026,9,29))candidates.push(dd);}
+          d.setDate(d.getDate()+1);
+        }
+      }
+    } else if(r==='First Friday monthly'){
+      const d=nthWeekday(yr,mo,1,5);if(d)candidates.push(d);
+    } else if(r==='Regular'){
+      // bi-weekly from base
+      let d=new Date(base);
+      while(d<new Date(yr,mo,1))d.setDate(d.getDate()+14);
+      while(d.getMonth()===mo){candidates.push(new Date(d));d.setDate(d.getDate()+14);}
+    } else if(r==='Saturdays & Sundays in May'){
+      if(mo===4){
+        const d=new Date(yr,mo,1);
+        while(d.getMonth()===mo){if(d.getDay()===6||d.getDay()===0)candidates.push(new Date(d));d.setDate(d.getDate()+1);}
+      }
+    } else if(r==='Summer series'){
+      if(mo>=5&&mo<=8){const d=nthWeekday(yr,mo,2,5);if(d)candidates.push(d);}
+    } else if(r==='Annual — 9 days'){
+      const d=new Date(base);if(d.getFullYear()===yr)candidates.push(d);
+    } else if(r==='Annual'){
+      const d=new Date(base);if(d.getFullYear()===yr)candidates.push(d);
+    }
+    candidates.forEach(d=>{d.setHours(12);if(d>=today&&d<=cutoff)results.push(d);});
+  }
+  return results;
+}
+
+function render(){
+  const days=state.days;
+  const today=new Date();today.setHours(0,0,0,0);
+  const cutoff=new Date(today.getTime()+days*86400000);
+
+  const filtered=[];
+  ALL_EVENTS.forEach(ev=>{
+    const src=ev.cat==='WCDP'?'WCDP':ev.cat==='Government'?'Government':ev.source||ev.cat;
+    const srcKey=ev.cat;
+    if(!state.sources.has(srcKey)) return;
+    if(!state.areas.has('all')&&!state.areas.has(ev.area)) return;
+    const occs=getOccurrences(ev,today,cutoff);
+    occs.forEach((d,i)=>filtered.push({...ev,_date:d,_occ:i}));
+  });
+
+  filtered.sort((a,b)=>a._date-b._date);
+
+  const label=days<=14?'next 1–2 weeks':days<=30?'next month':'next 90 days';
+  document.getElementById('rhead').style.display='flex';
+  document.getElementById('rcount').textContent=`${filtered.length} event${filtered.length!==1?'s':''} · ${label}`;
+  document.getElementById('govTip').style.display=state.sources.has('Government')&&filtered.some(e=>e.cat==='Government')?'block':'none';
+
+  if(!filtered.length){
+    document.getElementById('results').innerHTML=`<div class="none">No events match these filters. Try expanding your date range or areas.</div>`;
+    return;
+  }
+
+  // Group by category for section headers
+  let lastCat='';
+  document.getElementById('results').innerHTML=filtered.map(ev=>{
+    let sectionHtml='';
+    if(ev.cat!==lastCat){
+      lastCat=ev.cat;
+      const labels={Government:'🏛 Government Meetings',WCDP:'📋 WCDP & Progressive',Community:'🌿 Community Events',Facebook:'📘 Community / Facebook'};
+      const cls={Government:'sl-gov',WCDP:'sl-wcdp',Community:'sl-comm',Facebook:'sl-comm'};
+      sectionHtml=`<div class="section-label ${cls[ev.cat]||'sl-comm'}">${labels[ev.cat]||ev.cat}</div>`;
+    }
+    return sectionHtml+card(ev);
+  }).join('');
+}
+
+function card(ev){
+  const d=ev._date;
+  const isGov=ev.cat==='Government';
+  const isWcdp=ev.cat==='WCDP';
+  const isCat=isGov?'gov-d':isWcdp?'wcdp-d':'comm-d';
+  const cardCls=isGov?'is-gov':isWcdp?'is-wcdp':'is-comm';
+  const srcCls=isGov?'src-government':isWcdp?'src-wcdp':ev.source==='Facebook'?'src-facebook':'src-community';
+  const srcLabel=isGov?'Public Meeting':isWcdp?'WCDP':ev.source||'Community';
+  const tags=(ev.tags||[]).slice(0,4).map(t=>`<span class="tag ${t.toLowerCase()}">${t}</span>`).join('');
+  return `<div class="ecard ${cardCls}">
+    <div class="etop">
+      <div class="dblock ${isCat}">
+        <div class="mo">${MO[d.getMonth()]}</div>
+        <div class="dy">${d.getDate()}</div>
+        <div class="dw">${DW[d.getDay()]}</div>
+      </div>
+      <div class="eb">
+        <div class="etitle">${ev.title}${ev.recurring?`<span class="recbadge">↻</span>`:''}</div>
+        <div class="emeta">
+          ${ev.time?`<span>🕐 ${ev.time}</span>`:''}
+          ${ev.location?`<span>📍 ${ev.location}</span>`:''}
+        </div>
+        <div class="edesc">${ev.desc}</div>
+        <div class="efoot">
+          <div class="tags">${tags}${ev.verified===false?'<span class="tag" style="background:#fef3c7;color:#92400e;">Unverified</span>':''}</div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            ${ev.url?`<a href="${ev.url}" class="elink" target="_blank">Details →</a>`:''}
+            <span class="esrc ${srcCls}">${srcLabel}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+render();
+</script>
+</body>
+</html>
